@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/StudentTeacher.Web/package-lock.json
+      - run: dotnet restore StudentTeacher.CodeFirst.sln
+      - run: dotnet build StudentTeacher.CodeFirst.sln --no-restore
+      - run: dotnet test tests/StudentTeacher.UnitTests --no-build
+      - run: dotnet test tests/StudentTeacher.IntegrationTests --no-build
+      - run: npm ci
+        working-directory: src/StudentTeacher.Web
+      - run: npm test
+        working-directory: src/StudentTeacher.Web
+      - run: npm run build
+        working-directory: src/StudentTeacher.Web

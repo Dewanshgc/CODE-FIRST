@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Student Teacher Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{name}}\",\n  \"dateOfBirth\": \"2000-01-01\",\n  \"designation\": \"{{designation}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('Returns HTTP 201', function () { pm.response.to.have.status(201); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) pm.environment.set('accessToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "List academic records",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/academic-records?page=1&pageSize=10&search=Algebra"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Create academic record",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/academic-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Algebra notes\",\n  \"subject\": \"Mathematics\",\n  \"description\": \"Lesson summary\",\n  \"status\": \"Draft\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const record = pm.response.json();",
+              "  pm.environment.set('recordId', record.academicRecordId);",
+              "  pm.environment.set('rowVersion', record.rowVersion);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read academic record",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/academic-records/{{recordId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const record = pm.response.json();",
+              "  pm.environment.set('recordId', record.academicRecordId);",
+              "  pm.environment.set('rowVersion', record.rowVersion);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update academic record",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/academic-records/{{recordId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Algebra notes\",\n  \"subject\": \"Mathematics\",\n  \"description\": \"Lesson summary\",\n  \"status\": \"Published\",\n  \"rowVersion\": \"{{rowVersion}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const record = pm.response.json();",
+              "  pm.environment.set('recordId', record.academicRecordId);",
+              "  pm.environment.set('rowVersion', record.rowVersion);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete academic record",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "\"{{rowVersion}}\""
+          }
+        ],
+        "url": "{{baseUrl}}/api/academic-records/{{recordId}}"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test('Returns HTTP 204', function () { pm.response.to.have.status(204); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    }
+  ]
+}

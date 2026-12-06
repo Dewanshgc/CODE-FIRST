@@ -1,0 +1,17 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+node_modules/
+dist/
+.npm-cache/
+TestResults/
+screenshots/
+coverage/
+*.user
+*.suo
+.env*
+!.env.example
+appsettings.Local.json
+*.pfx
+src/StudentTeacher.API/wwwroot/
+artifacts/
